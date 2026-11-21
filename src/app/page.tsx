@@ -30,25 +30,25 @@ export default function HomePage() {
             </div>
 
             {/* Hero Section */}
-            <section className="relative min-h-screen flex items-center justify-center px-6">
-                <div className="max-w-4xl mx-auto text-center space-y-8">
-                    <div className="space-y-4">
-                        <h1 className="text-7xl md:text-8xl font-light tracking-[0.2em] uppercase animate-fade-in">
+            <section className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 pt-20">
+                <div className="max-w-4xl mx-auto text-center space-y-6 sm:space-y-8">
+                    <div className="space-y-3 sm:space-y-4">
+                        <h1 className="text-4xl sm:text-7xl md:text-8xl font-light tracking-[0.15em] sm:tracking-[0.2em] uppercase animate-fade-in break-words">
                             Echoes
                         </h1>
-                        <h2 className="text-3xl md:text-4xl font-light tracking-[0.3em] uppercase text-white/60">
+                        <h2 className="text-xl sm:text-3xl md:text-4xl font-light tracking-[0.2em] sm:tracking-[0.3em] uppercase text-white/60">
                             in Orbit
                         </h2>
                     </div>
 
-                    <p className="text-xl md:text-2xl font-light text-white/70 max-w-2xl mx-auto leading-relaxed">
+                    <p className="text-base sm:text-xl md:text-2xl font-light text-white/70 max-w-2xl mx-auto leading-relaxed px-2">
                         Cast your thoughts into the cosmos. A spherical planetarium where confessions become stars.
                     </p>
 
-                    <div className="pt-8">
+                    <div className="pt-6 sm:pt-8">
                         <Link
                             href="/planetarium"
-                            className="group inline-block px-12 py-4 bg-white text-black rounded-full font-light uppercase tracking-widest text-sm hover:bg-white/90 transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
+                            className="group inline-block px-8 sm:px-12 py-3.5 sm:py-4 bg-white text-black rounded-full font-light uppercase tracking-widest text-xs sm:text-sm hover:bg-white/90 transition-all hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]"
                         >
                             <span className="relative z-10">Enter Planetarium</span>
                         </Link>
@@ -57,45 +57,45 @@ export default function HomePage() {
             </section>
 
             {/* Features Section */}
-            <section className="relative py-32 px-6">
+            <section className="relative py-20 sm:py-32 px-4 sm:px-6">
                 <div className="max-w-6xl mx-auto">
-                    <h3 className="text-sm font-light tracking-[0.3em] uppercase text-white/40 text-center mb-16">
+                    <h3 className="text-xs sm:text-sm font-light tracking-[0.3em] uppercase text-white/40 text-center mb-12 sm:mb-16">
                         Features
                     </h3>
 
-                    <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
                         {/* Feature 1 */}
-                        <div className="group p-8 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20 transition-all">
-                            <div className="text-4xl mb-4">🌌</div>
-                            <h4 className="text-lg font-light tracking-wider mb-3">Spherical Planetarium</h4>
-                            <p className="text-sm text-white/60 font-light leading-relaxed">
+                        <div className="group p-6 sm:p-8 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 transition-all">
+                            <div className="text-3xl sm:text-4xl mb-4">🌌</div>
+                            <h4 className="text-base sm:text-lg font-light tracking-wider mb-2 sm:mb-3">Spherical Planetarium</h4>
+                            <p className="text-xs sm:text-sm text-white/60 font-light leading-relaxed">
                                 Explore confessions mapped onto a cosmic dome. Navigate through space with intuitive controls.
                             </p>
                         </div>
 
                         {/* Feature 2 */}
-                        <div className="group p-8 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20 transition-all">
-                            <div className="text-4xl mb-4">💫</div>
-                            <h4 className="text-lg font-light tracking-wider mb-3">Five Galaxies</h4>
-                            <p className="text-sm text-white/60 font-light leading-relaxed">
+                        <div className="group p-6 sm:p-8 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 transition-all">
+                            <div className="text-3xl sm:text-4xl mb-4">💫</div>
+                            <h4 className="text-base sm:text-lg font-light tracking-wider mb-2 sm:mb-3">Five Galaxies</h4>
+                            <p className="text-xs sm:text-sm text-white/60 font-light leading-relaxed">
                                 Hope, Regret, Advice, Dream, Gratitude. Each category occupies its own zone in the cosmos.
                             </p>
                         </div>
 
                         {/* Feature 3 */}
-                        <div className="group p-8 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20 transition-all">
-                            <div className="text-4xl mb-4">🔒</div>
-                            <h4 className="text-lg font-light tracking-wider mb-3">Your Choice</h4>
-                            <p className="text-sm text-white/60 font-light leading-relaxed">
+                        <div className="group p-6 sm:p-8 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 transition-all">
+                            <div className="text-3xl sm:text-4xl mb-4">🔒</div>
+                            <h4 className="text-base sm:text-lg font-light tracking-wider mb-2 sm:mb-3">Your Choice</h4>
+                            <p className="text-xs sm:text-sm text-white/60 font-light leading-relaxed">
                                 Post anonymously or authenticate. Time-lock your messages for future delivery.
                             </p>
                         </div>
 
                         {/* Feature 4 */}
-                        <div className="group p-8 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 hover:border-white/20 transition-all">
-                            <div className="text-4xl mb-4">⭐</div>
-                            <h4 className="text-lg font-light tracking-wider mb-3">Interactive</h4>
-                            <p className="text-sm text-white/60 font-light leading-relaxed">
+                        <div className="group p-6 sm:p-8 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 hover:border-white/20 transition-all">
+                            <div className="text-3xl sm:text-4xl mb-4">⭐</div>
+                            <h4 className="text-base sm:text-lg font-light tracking-wider mb-2 sm:mb-3">Interactive</h4>
+                            <p className="text-xs sm:text-sm text-white/60 font-light leading-relaxed">
                                 Like and comment on echoes. Connect with others through shared experiences.
                             </p>
                         </div>
@@ -104,15 +104,15 @@ export default function HomePage() {
             </section>
 
             {/* CTA Section */}
-            <section className="relative py-32 px-6">
-                <div className="max-w-3xl mx-auto text-center space-y-8">
-                    <h3 className="text-4xl font-light tracking-wider">Ready to explore?</h3>
-                    <p className="text-white/60 font-light text-lg">
+            <section className="relative py-20 sm:py-32 px-4 sm:px-6">
+                <div className="max-w-3xl mx-auto text-center space-y-6 sm:space-y-8">
+                    <h3 className="text-2xl sm:text-4xl font-light tracking-wider">Ready to explore?</h3>
+                    <p className="text-white/60 font-light text-base sm:text-lg px-2">
                         Step into the planetarium and discover echoes from across the cosmos.
                     </p>
                     <Link
                         href="/planetarium"
-                        className="inline-block px-12 py-4 bg-white text-black rounded-full font-light uppercase tracking-widest text-sm hover:bg-white/90 transition-all hover:scale-105"
+                        className="inline-block px-8 sm:px-12 py-3.5 sm:py-4 bg-white text-black rounded-full font-light uppercase tracking-widest text-xs sm:text-sm hover:bg-white/90 transition-all hover:scale-105"
                     >
                         Launch Experience
                     </Link>
@@ -120,12 +120,12 @@ export default function HomePage() {
             </section>
 
             {/* Footer */}
-            <footer className="relative py-12 px-6 border-t border-white/10">
-                <div className="max-w-6xl mx-auto flex justify-between items-center text-sm text-white/40">
+            <footer className="relative py-8 sm:py-12 px-4 sm:px-6 border-t border-white/10">
+                <div className="max-w-6xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4 text-xs sm:text-sm text-white/40">
                     <div className="font-light tracking-wider">
                         © 2026 Echoes in Orbit
                     </div>
-                    <div className="flex gap-8">
+                    <div className="flex gap-6 sm:gap-8">
                         <Link href="/planetarium" className="hover:text-white transition-colors">
                             Planetarium
                         </Link>

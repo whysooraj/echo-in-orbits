@@ -63,14 +63,11 @@ export default function CanvasWrapper() {
     }
 
     return (
-        <div className="absolute top-0 left-0 w-full h-full z-0 bg-black">
+        <div className="absolute top-0 left-0 w-full h-full z-0 bg-black touch-none overflow-hidden">
             <Canvas
-                camera={{ position: [0, 0, 0], fov: 75 }}
+                camera={{ position: [0, 0, 400], fov: 75 }}
                 gl={{ antialias: true, alpha: false }}
                 dpr={[1, 2]}
-                onCreated={({ gl }) => {
-                    console.log('WebGL Renderer created successfully')
-                }}
                 onError={(error) => {
                     console.error('Canvas error:', error)
                     setWebglError(true)

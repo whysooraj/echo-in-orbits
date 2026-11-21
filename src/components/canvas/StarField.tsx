@@ -39,14 +39,14 @@ export default function StarField() {
             })
             .catch(err => {
                 console.error('Failed to fetch stars:', err)
-                // Set empty array on error to prevent app crash
                 setStars([])
             })
     }, [])
 
-    // Fix Interaction: Increase raycaster threshold for Points so they are clickable
     useEffect(() => {
-        raycaster.params.Points.threshold = 20
+        if (raycaster.params.Points) {
+            raycaster.params.Points.threshold = 20
+        }
     }, [raycaster])
 
     // Calculate star counts by category
@@ -67,11 +67,10 @@ export default function StarField() {
     }, [stars])
 
     // Create geometry and attributes
-    const { positions, colors, sizes, ids } = useMemo(() => {
+    const { positions, colors, sizes } = useMemo(() => {
         const positions: number[] = []
         const colors: number[] = []
         const sizes: number[] = []
-        const ids: string[] = []
 
         const categoryColors: Record<string, string> = {
             hope: '#fbbf24',
@@ -94,14 +93,12 @@ export default function StarField() {
             colors.push(color.r, color.g, color.b)
 
             sizes.push(star.isLocked ? 30.0 : 45.0)
-            ids.push(star.id)
         })
 
         return {
             positions: new Float32BufferAttribute(positions, 3),
             colors: new Float32BufferAttribute(colors, 3),
-            sizes: new Float32BufferAttribute(sizes, 1),
-            ids
+            sizes: new Float32BufferAttribute(sizes, 1)
         }
     }, [stars])
 
@@ -166,7 +163,7 @@ export default function StarField() {
                 />
             </points>
 
-            {/* Invisible spheres for click detection */}
+            {/* Clickable hitboxes for stars - generous radius for mobile touch & mouse */}
             {stars.map((star) => (
                 <mesh
                     key={star.id}
@@ -175,11 +172,15 @@ export default function StarField() {
                         e.stopPropagation()
                         selectStar(star.id)
                     }}
-                    onPointerOver={() => document.body.style.cursor = 'pointer'}
-                    onPointerOut={() => document.body.style.cursor = 'default'}
+                    onPointerOver={() => {
+                        if (typeof document !== 'undefined') document.body.style.cursor = 'pointer'
+                    }}
+                    onPointerOut={() => {
+                        if (typeof document !== 'undefined') document.body.style.cursor = 'default'
+                    }}
                 >
-                    <sphereGeometry args={[2, 8, 8]} />
-                    <meshBasicMaterial visible={false} />
+                    <sphereGeometry args={[10, 12, 12]} />
+                    <meshBasicMaterial transparent opacity={0} depthWrite={false} />
                 </mesh>
             ))}
 

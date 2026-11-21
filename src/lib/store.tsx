@@ -18,7 +18,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const [constellationMode, setConstellationMode] = useState(true) // Default ON
 
     const setCoordinates = (az: number, el: number) => {
-        setCoordinatesState({ az, el })
+        setCoordinatesState(prev => {
+            if (prev.az === az && prev.el === el) return prev
+            return { az, el }
+        })
     }
 
     const toggleConstellationMode = () => {

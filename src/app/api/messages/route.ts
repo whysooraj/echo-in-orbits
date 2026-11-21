@@ -1,34 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { generateStarPosition, getCategoryColor, generateStarBrightness } from '@/lib/utils';
-import { auth, currentUser } from '@clerk/nextjs/server';
+import { auth } from '@clerk/nextjs/server';
+import { getFallbackMessages, addFallbackMessage } from '@/lib/demoData';
 
 export async function GET(req: NextRequest) {
-    if (!supabase) {
-        return NextResponse.json({ error: 'Database not connected' }, { status: 500 });
+    let userId: string | null = null;
+    try {
+        const authData = await auth();
+        userId = authData.userId;
+    } catch {
+        // Auth optional
     }
 
-    const { userId } = await auth();
     const { searchParams } = new URL(req.url);
     const sessionId = searchParams.get('sessionId');
 
-    // Fetch all messages with new fields
-    const { data, error } = await supabase
-        .from('messages')
-        .select('id, position_x, position_y, position_z, delivery_date, likes, visibility, category, user_id, session_id');
+    if (supabase) {
+        try {
+            const { data, error } = await supabase
+                .from('messages')
+                .select('id, position_x, position_y, position_z, delivery_date, likes, visibility, category, user_id, session_id');
 
-    if (error) {
-        return NextResponse.json({ error: error.message }, { status: 500 });
+            if (!error && Array.isArray(data) && data.length > 0) {
+                const stars = data.map((msg: any) => {
+                    const isOwner =
+                        (userId && msg.user_id === userId) ||
+                        (sessionId && msg.session_id === sessionId);
+
+                    if (msg.visibility === 'private' && !isOwner) {
+                        return {
+                            id: msg.id,
+                            position: [msg.position_x, msg.position_y, msg.position_z],
+                            isLocked: true,
+                            likes: msg.likes || 0,
+                            category: msg.category
+                        };
+                    }
+
+                    return {
+                        id: msg.id,
+                        position: [msg.position_x, msg.position_y, msg.position_z],
+                        isLocked: false,
+                        likes: msg.likes || 0,
+                        category: msg.category
+                    };
+                });
+                return NextResponse.json(stars);
+            }
+        } catch {
+            // Fall through to fallback
+        }
     }
 
-    // Filter and map messages based on visibility
-    const stars = data.map((msg: any) => {
-        // Check if user owns this private message
+    // Graceful fallback for offline/paused database
+    const fallbackList = getFallbackMessages();
+    const stars = fallbackList.map((msg) => {
         const isOwner =
             (userId && msg.user_id === userId) ||
             (sessionId && msg.session_id === sessionId);
 
-        // Hide content for private messages not owned by viewer
         if (msg.visibility === 'private' && !isOwner) {
             return {
                 id: msg.id,
@@ -52,11 +83,13 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-    if (!supabase) {
-        return NextResponse.json({ error: 'Database not connected' }, { status: 500 });
+    let userId: string | null = null;
+    try {
+        const authData = await auth();
+        userId = authData.userId;
+    } catch {
+        // Optional
     }
-
-    const { userId } = await auth();
 
     try {
         const body = await req.json();
@@ -79,40 +112,56 @@ export async function POST(req: NextRequest) {
             );
         }
 
-        // Get current message count for this category (for spiral index)
-        const { count } = await supabase
-            .from('messages')
-            .select('*', { count: 'exact', head: true })
-            .eq('category', category);
+        let index = Math.floor(Math.random() * 20);
 
-        const index = count || 0;
+        if (supabase) {
+            try {
+                const { count } = await supabase
+                    .from('messages')
+                    .select('*', { count: 'exact', head: true })
+                    .eq('category', category);
+                if (typeof count === 'number') index = count;
 
-        // Generate position using Galaxy algorithm
-        const position = generateStarPosition(category, index);
-        const color = getCategoryColor(category);
-        const brightness = generateStarBrightness();
+                const position = generateStarPosition(category, index);
 
-        const { data, error } = await supabase
-            .from('messages')
-            .insert({
-                user_id: userId || null,
-                session_id: sessionId || null,
-                content,
-                category,
-                visibility: visibility || 'public',
-                delivery_date: deliveryDate ? new Date(deliveryDate).toISOString() : null,
-                position_x: position.x,
-                position_y: position.y,
-                position_z: position.z
-            })
-            .select()
-            .single();
+                const { data, error } = await supabase
+                    .from('messages')
+                    .insert({
+                        user_id: userId || null,
+                        session_id: sessionId || null,
+                        content,
+                        category,
+                        visibility: visibility || 'public',
+                        delivery_date: deliveryDate ? new Date(deliveryDate).toISOString() : null,
+                        position_x: position.x,
+                        position_y: position.y,
+                        position_z: position.z
+                    })
+                    .select()
+                    .single();
 
-        if (error) {
-            throw error;
+                if (!error && data) {
+                    return NextResponse.json(data, { status: 201 });
+                }
+            } catch {
+                // Fall back to in-memory store
+            }
         }
 
-        return NextResponse.json(data, { status: 201 });
+        const position = generateStarPosition(category, index);
+        const record = addFallbackMessage({
+            user_id: userId || null,
+            session_id: sessionId || null,
+            content,
+            category,
+            visibility: visibility || 'public',
+            delivery_date: deliveryDate ? new Date(deliveryDate).toISOString() : new Date().toISOString(),
+            position_x: position.x,
+            position_y: position.y,
+            position_z: position.z
+        });
+
+        return NextResponse.json(record, { status: 201 });
     } catch (err: any) {
         return NextResponse.json({ error: err.message }, { status: 500 });
     }
