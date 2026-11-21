@@ -25,7 +25,13 @@ export default function CanvasWrapper() {
         return (
             <div className="absolute top-0 left-0 w-full h-full z-0 bg-black flex items-center justify-center p-8">
                 <div className="max-w-2xl space-y-6 text-center">
-                    <div className="text-6xl mb-4">🌌</div>
+                    <div className="w-12 h-12 mx-auto mb-4 rounded-full border border-white/20 flex items-center justify-center text-white/60">
+                        <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                            <circle cx="12" cy="12" r="10" />
+                            <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
+                            <path d="M2 12h20" />
+                        </svg>
+                    </div>
                     <h1 className="text-3xl font-light text-white tracking-wider">WebGL Not Available</h1>
                     <p className="text-white/60 font-light leading-relaxed">
                         Your browser or system doesn't support WebGL, which is required for the 3D planetarium experience.

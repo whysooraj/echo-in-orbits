@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Points, Float32BufferAttribute, Color, AdditiveBlending } from 'three'
 import { calculateBrightness } from '@/lib/utils'
 import { useAppStore } from '@/lib/store'
+import { cosmicAudio } from '@/lib/audio'
 import ConstellationLines from './ConstellationLines'
 import GalaxyLabels from './GalaxyLabels'
 
@@ -18,16 +19,14 @@ interface Star {
 export default function StarField() {
     const pointsRef = useRef<Points>(null)
     const [stars, setStars] = useState<Star[]>([])
-    const { selectStar, constellationMode } = useAppStore()
+    const { selectStar, constellationMode, activeGalaxy } = useAppStore()
     const { raycaster } = useThree()
 
     // Fetch stars on mount
     useEffect(() => {
         fetch('/api/messages')
             .then(res => {
-                if (!res.ok) {
-                    throw new Error(`HTTP error! status: ${res.status}`)
-                }
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`)
                 const contentType = res.headers.get('content-type')
                 if (!contentType || !contentType.includes('application/json')) {
                     throw new Error('Response is not JSON')
@@ -45,7 +44,7 @@ export default function StarField() {
 
     useEffect(() => {
         if (raycaster.params.Points) {
-            raycaster.params.Points.threshold = 20
+            raycaster.params.Points.threshold = 24
         }
     }, [raycaster])
 
@@ -66,7 +65,7 @@ export default function StarField() {
         return counts
     }, [stars])
 
-    // Create geometry and attributes
+    // Create geometry and attributes with activeGalaxy highlighting
     const { positions, colors, sizes } = useMemo(() => {
         const positions: number[] = []
         const colors: number[] = []
@@ -74,14 +73,16 @@ export default function StarField() {
 
         const categoryColors: Record<string, string> = {
             hope: '#fbbf24',
-            regret: '#8b5cf6',
-            advice: '#3b82f6',
-            dream: '#ec4899',
-            gratitude: '#10b981'
+            regret: '#a78bfa',
+            advice: '#38bdf8',
+            dream: '#f472b6',
+            gratitude: '#34d399'
         }
 
         stars.forEach((star) => {
             positions.push(star.position[0], star.position[1], star.position[2])
+
+            const isCurrentCategory = !activeGalaxy || star.category === activeGalaxy
 
             const colorHex = star.category
                 ? categoryColors[star.category] || '#ffeebb'
@@ -89,10 +90,17 @@ export default function StarField() {
 
             const color = new Color(colorHex)
             const brightness = calculateBrightness(star.isLocked, star.likes)
-            color.multiplyScalar(brightness * 1.5)
-            colors.push(color.r, color.g, color.b)
 
-            sizes.push(star.isLocked ? 30.0 : 45.0)
+            if (isCurrentCategory) {
+                color.multiplyScalar(brightness * 1.6)
+                sizes.push(star.isLocked ? 36.0 : (activeGalaxy ? 58.0 : 46.0))
+            } else {
+                // Dim non-selected galaxies slightly for clear focus
+                color.multiplyScalar(brightness * 0.5)
+                sizes.push(star.isLocked ? 20.0 : 28.0)
+            }
+
+            colors.push(color.r, color.g, color.b)
         })
 
         return {
@@ -100,7 +108,7 @@ export default function StarField() {
             colors: new Float32BufferAttribute(colors, 3),
             sizes: new Float32BufferAttribute(sizes, 1)
         }
-    }, [stars])
+    }, [stars, activeGalaxy])
 
     const shaderRef = useRef<any>(null)
 
@@ -113,7 +121,7 @@ export default function StarField() {
 
     return (
         <>
-            {/* Visual Points for glow effect */}
+            {/* Visual Points for celestial glow effect */}
             <points ref={pointsRef}>
                 <bufferGeometry>
                     <bufferAttribute attach="attributes-position" args={[positions.array, 3]} />
@@ -137,8 +145,8 @@ export default function StarField() {
                             vColor = color;
                             vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
                             
-                            // Subtle pulsing effect
-                            float pulse = 1.0 + sin(uTime * 0.5 + position.x * 0.1) * 0.1;
+                            // Organic pulsing effect
+                            float pulse = 1.0 + sin(uTime * 0.6 + position.x * 0.08) * 0.12;
                             gl_PointSize = size * pulse * (300.0 / -mvPosition.z);
                             gl_Position = projectionMatrix * mvPosition;
                         }
@@ -149,13 +157,13 @@ export default function StarField() {
                             float r = distance(gl_PointCoord, vec2(0.5));
                             if (r > 0.5) discard;
                             
-                            // Enhanced glow with soft falloff
+                            // High-end celestial falloff
                             float alpha = 1.0 - (r * 2.0);
-                            alpha = pow(alpha, 1.5);
+                            alpha = pow(alpha, 1.6);
                             
-                            // Add subtle core brightness
-                            float core = 1.0 - smoothstep(0.0, 0.3, r);
-                            vec3 finalColor = vColor * (1.0 + core * 0.5);
+                            // Radiant crystalline star core
+                            float core = 1.0 - smoothstep(0.0, 0.25, r);
+                            vec3 finalColor = vColor * (1.0 + core * 0.7);
                             
                             gl_FragColor = vec4(finalColor, alpha);
                         }
@@ -163,13 +171,14 @@ export default function StarField() {
                 />
             </points>
 
-            {/* Clickable hitboxes for stars - generous radius for mobile touch & mouse */}
+            {/* Clickable hitboxes for stars - generous radius for mobile touch & desktop */}
             {stars.map((star) => (
                 <mesh
                     key={star.id}
                     position={star.position}
                     onClick={(e) => {
                         e.stopPropagation()
+                        cosmicAudio.playStarChime(star.category)
                         selectStar(star.id)
                     }}
                     onPointerOver={() => {
@@ -179,7 +188,7 @@ export default function StarField() {
                         if (typeof document !== 'undefined') document.body.style.cursor = 'default'
                     }}
                 >
-                    <sphereGeometry args={[10, 12, 12]} />
+                    <sphereGeometry args={[14, 12, 12]} />
                     <meshBasicMaterial transparent opacity={0} depthWrite={false} />
                 </mesh>
             ))}

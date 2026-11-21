@@ -1,6 +1,6 @@
 # Vercel Redeploy Instructions
 
-## All Pages Are Ready! 🎉
+## All Pages Are Ready! 
 
 Your code has all three pages and is already pushed to GitHub:
 - ✅ `/` - Home page (page.tsx)
@@ -56,7 +56,7 @@ After redeployment, check these URLs:
 
 ---
 
-## 🔧 If Pages Still Don't Show
+##  If Pages Still Don't Show
 
 ### Check Build Output
 
@@ -86,7 +86,7 @@ If routes are missing, check:
 
 ---
 
-## 📦 Current File Structure
+##  Current File Structure
 
 ```
 src/app/

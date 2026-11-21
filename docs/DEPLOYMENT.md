@@ -33,7 +33,7 @@ After adding environment variables:
 
 ---
 
-## 🔍 Verify Environment Variables Locally
+##  Verify Environment Variables Locally
 
 Check your `.env.local` file has:
 
@@ -49,7 +49,7 @@ CLERK_SECRET_KEY=
 
 ---
 
-## 🛠️ Code Changes Made
+## ️ Code Changes Made
 
 ### StarField.tsx
 Added proper error handling to prevent JSON parse crashes:
@@ -74,7 +74,7 @@ fetch('/api/messages')
 
 ---
 
-## 🚀 Quick Deploy Checklist
+##  Quick Deploy Checklist
 
 - [ ] Environment variables added to Vercel
 - [ ] Supabase project is active
@@ -84,7 +84,7 @@ fetch('/api/messages')
 
 ---
 
-## 📝 Common Issues
+##  Common Issues
 
 **Issue**: Stars don't appear
 - **Cause**: Empty database
